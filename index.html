@@ -1,0 +1,248 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Crimson Text', Georgia, serif; max-width: 600px; margin: 0 auto; padding: 16px; }
+h1 { font-family: 'Cinzel', serif; font-size: 26px; font-weight: 500; letter-spacing: 3px; text-align: center; margin-bottom: 2px; color: var(--color-text-primary, #1a1a1a); }
+.subtitle { font-size: 14px; color: var(--color-text-secondary, #666); text-align: center; font-style: italic; margin-bottom: 16px; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: var(--color-background-secondary, #f5f5f0); border-radius: 8px; margin-bottom: 12px; }
+.bar .side { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--color-text-primary, #1a1a1a); }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid; background: transparent; }
+.dot.hunter { border-color: #BA7517; }
+.dot.bear { border-color: #0F6E56; }
+.dot.active.hunter { background: #BA7517; }
+.dot.active.bear { background: #0F6E56; }
+.counter { font-size: 13px; color: var(--color-text-secondary, #666); font-family: monospace; }
+.active-label { font-weight: 600; }
+svg { display: block; width: 100%; }
+.hint { text-align: center; padding: 8px; font-size: 14px; color: var(--color-text-secondary, #666); font-style: italic; }
+.win-box { text-align: center; padding: 16px 20px; margin: 8px 0 12px; border-radius: 8px; }
+.win-box.hunters { background: #FAEEDA; }
+.win-box.bear-win { background: #E1F5EE; }
+.win-box h2 { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+.win-box.hunters h2 { color: #854F0B; }
+.win-box.bear-win h2 { color: #0F6E56; }
+.win-box p { font-size: 13px; color: var(--color-text-secondary, #666); }
+.btn-row { display: flex; justify-content: center; margin-top: 8px; }
+.btn-row button { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 1px; padding: 8px 24px; cursor: pointer; background: transparent; border: 1px solid var(--color-border-secondary, #bbb); border-radius: 8px; color: var(--color-text-primary, #1a1a1a); }
+.btn-row button:hover { background: var(--color-background-secondary, #f5f5f0); }
+.rules { margin-top: 20px; padding: 12px 16px; background: var(--color-background-secondary, #f5f5f0); border-radius: 8px; font-size: 13px; color: var(--color-text-secondary, #666); line-height: 1.6; }
+.rules strong { color: var(--color-text-primary, #1a1a1a); }
+.h-color { color: #BA7517; font-weight: 600; }
+.b-color { color: #0F6E56; font-weight: 600; }
+#difficulty-screen { text-align: center; padding: 40px 20px; }
+#difficulty-screen h2 { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 500; letter-spacing: 2px; margin-bottom: 6px; color: var(--color-text-primary, #1a1a1a); }
+#difficulty-screen p { font-size: 14px; color: var(--color-text-secondary, #666); font-style: italic; margin-bottom: 28px; }
+.diff-buttons { display: flex; flex-direction: column; gap: 12px; max-width: 280px; margin: 0 auto; }
+.diff-btn { font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: 1px; padding: 14px 24px; cursor: pointer; background: var(--color-background-secondary, #f5f5f0); border: 1.5px solid var(--color-border-secondary, #bbb); border-radius: 10px; color: var(--color-text-primary, #1a1a1a); transition: background 0.15s; }
+.diff-btn:hover { background: #e8f5e1; }
+.diff-btn .moves { font-family: 'Crimson Text', serif; font-size: 13px; color: var(--color-text-secondary, #666); font-style: italic; display: block; margin-top: 2px; letter-spacing: 0; }
+@media (prefers-color-scheme: dark) {
+  .win-box.hunters { background: #412402; }
+  .win-box.hunters h2 { color: #FAC775; }
+  .win-box.bear-win { background: #04342C; }
+  .win-box.bear-win h2 { color: #9FE1CB; }
+}
+</style>
+
+<h1>LUDUS URSI</h1>
+<p class="subtitle">The Roman bear game</p>
+
+<div id="difficulty-screen">
+  <h2>HUNTER DIFFICULTY</h2>
+  <p>How many moves to trap the bear?</p>
+  <div class="diff-buttons">
+    <button class="diff-btn" onclick="startGame(40)">Easy<span class="moves">40 moves</span></button>
+    <button class="diff-btn" onclick="startGame(30)">Medium<span class="moves">30 moves</span></button>
+    <button class="diff-btn" onclick="startGame(20)">Hard<span class="moves">20 moves</span></button>
+  </div>
+</div>
+
+<div id="game-screen" style="display:none;">
+  <div class="bar">
+    <div class="side">
+      <div class="dot hunter" id="dot-hunter"></div>
+      <span id="label-hunter">Hunters</span>
+    </div>
+    <div class="counter" id="move-counter">0 / 40</div>
+    <div class="side">
+      <span id="label-bear">Bear</span>
+      <div class="dot bear" id="dot-bear"></div>
+    </div>
+  </div>
+  <svg id="board" viewBox="0 0 600 600"></svg>
+  <div id="message" class="hint">Select a hunter to move</div>
+  <div class="btn-row">
+    <button onclick="backToMenu()">New game</button>
+  </div>
+</div>
+
+<div class="rules">
+  <strong>How to play:</strong> Hunters ( <span class="h-color">H</span> ) try to trap the bear ( <span class="b-color">B</span> ) so it cannot move. The bear wins by surviving the move limit. Tap a piece, then tap a connected empty spot. Hunters go first. No captures — only blocking.
+</div>
+
+<script>
+var CX=300,CY=300,R=150;
+var maxMoves=40;
+
+var POS={0:{x:CX,y:CY}};
+var chord=2*R*Math.sin(Math.PI/8);
+var bulge=chord*0.58;
+
+for(var i=1;i<=8;i++){
+  var a=((i-1)*45-90)*Math.PI/180;
+  POS[i]={x:CX+R*Math.cos(a),y:CY+R*Math.sin(a)};
+}
+for(var i=1;i<=8;i++){
+  var j=(i%8)+1;
+  var p1=POS[i],p2=POS[j];
+  var mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
+  var dx=mx-CX,dy=my-CY;
+  var dist=Math.sqrt(dx*dx+dy*dy);
+  var nx=dx/dist,ny=dy/dist;
+  POS[8+i]={x:mx-nx*bulge*0.5,y:my-ny*bulge*0.5};
+}
+
+// Adjacency:
+// 0 (center) -> all 8 apex nodes
+// Ring nodes 1-8 -> two neighboring ring nodes + two neighboring apex nodes
+// Apex nodes 9-16 -> center + two neighboring ring nodes
+var ADJ={0:[9,10,11,12,13,14,15,16]};
+for(var i=1;i<=8;i++){
+  var prev=((i-2+8)%8)+1;
+  var next=(i%8)+1;
+  ADJ[i]=[8+prev, 8+i, prev, next];
+}
+for(var i=9;i<=16;i++){
+  var k=i-8;
+  var next=(k%8)+1;
+  ADJ[i]=[0, k, next];
+}
+
+var bear,hunters,turn,selected,moveCount,winner;
+
+function startGame(moves){
+  maxMoves=moves;
+  document.getElementById("difficulty-screen").style.display="none";
+  document.getElementById("game-screen").style.display="block";
+  resetGame();
+}
+function backToMenu(){
+  document.getElementById("game-screen").style.display="none";
+  document.getElementById("difficulty-screen").style.display="block";
+}
+function resetGame(){
+  bear=0;hunters=[5,6,7];turn="hunter";selected=null;moveCount=0;winner=null;render();
+}
+function getMoves(p,occ){return ADJ[p].filter(function(n){return occ.indexOf(n)<0;});}
+function isTrapped(b,h){return getMoves(b,[b].concat(h)).length===0;}
+function svgEl(tag,attrs){
+  var el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(var k in attrs)el.setAttribute(k,attrs[k]);
+  return el;
+}
+
+function handleClick(id){
+  if(winner)return;
+  var occ=[bear].concat(hunters);
+  if(selected===null){
+    if(turn==="hunter"&&hunters.indexOf(id)>=0)selected=id;
+    else if(turn==="bear"&&id===bear)selected=id;
+  }else{
+    if(id===selected){selected=null;render();return;}
+    var mv=getMoves(selected,occ);
+    if(mv.indexOf(id)>=0){
+      if(turn==="hunter"){
+        hunters=hunters.map(function(h){return h===selected?id:h;});
+        moveCount++;
+        if(isTrapped(bear,hunters))winner="hunters";else turn="bear";
+      }else{
+        bear=id;moveCount++;
+        if(moveCount>=maxMoves)winner="bear";else turn="hunter";
+      }
+      selected=null;
+    }else{
+      if(turn==="hunter"&&hunters.indexOf(id)>=0)selected=id;
+      else if(turn==="bear"&&id===bear)selected=id;
+      else selected=null;
+    }
+  }
+  render();
+}
+
+function render(){
+  var svg=document.getElementById("board");
+  svg.innerHTML="";
+  var occ=[bear].concat(hunters);
+  var vm=selected!==null?getMoves(selected,occ):[];
+  var sc="#333";
+
+  svg.appendChild(svgEl("rect",{x:30,y:30,width:540,height:540,rx:"18",ry:"18",fill:"#e8f5e1",stroke:"#9a9","stroke-width":"1.5"}));
+  svg.appendChild(svgEl("circle",{cx:CX,cy:CY,r:R,fill:"none",stroke:sc,"stroke-width":"2"}));
+
+  for(var i=9;i<=16;i++){
+    var ap=POS[i];
+    svg.appendChild(svgEl("line",{x1:CX,y1:CY,x2:ap.x.toFixed(1),y2:ap.y.toFixed(1),stroke:sc,"stroke-width":"2"}));
+  }
+
+  for(var i=1;i<=8;i++){
+    var j=(i%8)+1;
+    var p1=POS[i],p2=POS[j];
+    var mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
+    var dx=mx-CX,dy=my-CY;
+    var dist=Math.sqrt(dx*dx+dy*dy);
+    var nx=dx/dist,ny=dy/dist;
+    var cpx=mx-nx*bulge,cpy=my-ny*bulge;
+    var d="M "+p1.x.toFixed(1)+" "+p1.y.toFixed(1)+" Q "+cpx.toFixed(1)+" "+cpy.toFixed(1)+" "+p2.x.toFixed(1)+" "+p2.y.toFixed(1);
+    svg.appendChild(svgEl("path",{d:d,fill:"none",stroke:sc,"stroke-width":"2"}));
+  }
+
+  vm.forEach(function(id){
+    var c=svgEl("circle",{cx:POS[id].x,cy:POS[id].y,r:"22",fill:"none",stroke:turn==="hunter"?"#EF9F27":"#5DCAA5","stroke-width":"2.5","stroke-dasharray":"4 3",opacity:"0.8"});
+    c.appendChild(svgEl("animate",{attributeName:"r",values:"20;24;20",dur:"1.5s",repeatCount:"indefinite"}));
+    svg.appendChild(c);
+  });
+
+  for(var id=0;id<=16;id++){
+    var p=POS[id];
+    var isH=hunters.indexOf(id)>=0,isB=id===bear,isSel=id===selected,isVM=vm.indexOf(id)>=0;
+    var empty=!isH&&!isB;
+    var clickable=!winner&&((turn==="hunter"&&isH)||(turn==="bear"&&isB)||isVM);
+    var g=svgEl("g",{style:clickable?"cursor:pointer":"cursor:default"});
+    g.addEventListener("click",(function(nid){return function(){handleClick(nid);};})(id));
+    if(clickable)g.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:"22",fill:"transparent"}));
+
+    if(empty){
+      g.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:isVM?"7":"5",fill:sc,opacity:isVM?"0.6":"0.35"}));
+    }
+    if(isH){
+      g.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:"16",fill:isSel?"#EF9F27":"#BA7517",stroke:isSel?"#633806":"#854F0B","stroke-width":isSel?"3":"1.5"}));
+      var t=svgEl("text",{x:p.x,y:p.y,"text-anchor":"middle","dominant-baseline":"central",fill:"#FAEEDA","font-size":"13","font-family":"Cinzel,serif","font-weight":"600"});
+      t.textContent="H";g.appendChild(t);
+    }
+    if(isB){
+      g.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:"16",fill:isSel?"#5DCAA5":"#0F6E56",stroke:isSel?"#04342C":"#085041","stroke-width":isSel?"3":"1.5"}));
+      var t=svgEl("text",{x:p.x,y:p.y,"text-anchor":"middle","dominant-baseline":"central",fill:"#E1F5EE","font-size":"15","font-family":"Cinzel,serif","font-weight":"600"});
+      t.textContent="B";g.appendChild(t);
+    }
+    svg.appendChild(g);
+  }
+
+  document.getElementById("dot-hunter").className="dot hunter"+(turn==="hunter"&&!winner?" active":"");
+  document.getElementById("dot-bear").className="dot bear"+(turn==="bear"&&!winner?" active":"");
+  document.getElementById("label-hunter").className=turn==="hunter"&&!winner?"active-label":"";
+  document.getElementById("label-bear").className=turn==="bear"&&!winner?"active-label":"";
+  document.getElementById("move-counter").textContent=moveCount+" / "+maxMoves;
+
+  var msg=document.getElementById("message");
+  if(winner){
+    msg.className="";
+    msg.innerHTML=winner==="hunters"
+      ?'<div class="win-box hunters"><h2>The hunters prevail!</h2><p>Bear trapped in '+moveCount+' moves</p></div>'
+      :'<div class="win-box bear-win"><h2>The bear escapes!</h2><p>Survived '+maxMoves+' moves</p></div>';
+  }else{
+    msg.className="hint";
+    msg.textContent=selected===null?(turn==="hunter"?"Select a hunter to move":"Select the bear to move"):"Select a destination (dashed circles)";
+  }
+}
+</script>
